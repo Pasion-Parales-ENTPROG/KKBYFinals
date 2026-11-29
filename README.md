@@ -96,10 +96,6 @@ The Holiday Calendar retrieves public holiday information for the Philippines us
 
 Users can select a year and view the retrieved holiday dates and names.
 
-API endpoint:
-
-https://date.nager.at/api/v3/PublicHolidays/{year}/PH
-
 ## How the System Works
 
 ### Order and Inventory Workflow
