@@ -21,6 +21,20 @@ namespace KKBYFinals.Controllers
             _context = context;
         }
 
+        private static DateTime GetPhilippineTime()
+{
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        OperatingSystem.IsWindows()
+            ? "Singapore Standard Time"
+            : "Asia/Manila"
+    );
+
+    return TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow,
+        timeZone
+    );
+}
+
         // GET: Order
         public async Task<IActionResult> Index()
         {
@@ -154,24 +168,17 @@ public async Task<IActionResult> Create(OrderCreateViewModel model)
         }).ToList();
 
         var order = new Order
-        {
-            UserId = model.UserId,
-            CustomerName = model.CustomerName,
-            OrderDate = TimeZoneInfo.ConvertTimeFromUtc(
-            DateTime.UtcNow,
-            TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows()
-            ? "Singapore Standard Time"
-            : "Asia/Manila"
-    )
-),
-            Status = "Pending",
-            PaymentMethod = model.PaymentMethod,
-            PaymentStatus = "Unpaid",
-            PaymentDate = null,
-            TotalAmount = orderItems.Sum(i => i.Subtotal),
-            OrderItems = orderItems
-        };
+{
+    UserId = model.UserId,
+    CustomerName = model.CustomerName,
+    OrderDate = GetPhilippineTime(),
+    Status = "Pending",
+    PaymentMethod = model.PaymentMethod,
+    PaymentStatus = "Unpaid",
+    PaymentDate = null,
+    TotalAmount = orderItems.Sum(i => i.Subtotal),
+    OrderItems = orderItems
+};
 
         _context.Order.Add(order);
 
@@ -247,7 +254,7 @@ public async Task<IActionResult> UpdateStatus(int id, string newStatus)
                 }
 
                 stock.Quantity -= item.Quantity;
-                stock.LastUpdated = DateTime.Now;
+                stock.LastUpdated = GetPhilippineTime();
             }
         }
 
@@ -292,7 +299,7 @@ public async Task<IActionResult> MarkAsPaid(int id)
     }
 
     order.PaymentStatus = "Paid";
-    order.PaymentDate = DateTime.Now;
+    order.PaymentDate = GetPhilippineTime();
 
     await _context.SaveChangesAsync();
 
